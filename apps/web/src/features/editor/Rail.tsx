@@ -89,6 +89,27 @@ export function Rail({
 		});
 	}, [activeSlideId]);
 
+	// A vertical mouse wheel scrolls the slide strip sideways.
+	useEffect(() => {
+		const list = listRef.current;
+		if (!list) return;
+		const onWheel = (e: WheelEvent) => {
+			// Leave horizontal gestures (trackpads, shift+wheel) and pinch-zoom to the browser.
+			if (e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+			if (list.scrollWidth <= list.clientWidth) return;
+			const unit =
+				e.deltaMode === WheelEvent.DOM_DELTA_LINE
+					? 40
+					: e.deltaMode === WheelEvent.DOM_DELTA_PAGE
+						? list.clientWidth
+						: 1;
+			e.preventDefault();
+			list.scrollLeft += e.deltaY * unit;
+		};
+		list.addEventListener("wheel", onWheel, { passive: false });
+		return () => list.removeEventListener("wheel", onWheel);
+	}, []);
+
 	const addSlideAfter = (afterId: string | null) => addSlide(store, afterId);
 	const removeSlide = (id: string) => {
 		const idx = doc.slideOrder.indexOf(id);
